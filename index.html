@@ -9,43 +9,50 @@
     :root { --course-bg: #e7f5ff; --user-bg: #fff4e6; --text: #000000; }
     body { font-family: sans-serif; margin: 0; background: #f1f3f5; color: #333; padding-bottom: 50px; }
     #calendar { max-width: 1100px; margin: 10px auto; background: white; padding: 10px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    
+    /* 任务卡片样式 */
     .task-container { max-width: 1100px; margin: 20px auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 15px; padding: 0 10px; }
-    .task-card { background: white; border-radius: 12px; padding: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 5px solid #3b82f6; }
-    .task-card h3 { margin-top: 0; font-size: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px; color: #1e40af; }
+    .task-card { background: white; border-radius: 12px; padding: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 5px solid #1e40af; }
+    /* 任务卡片标题使用深蓝色 */
+    .task-card h3 { margin-top: 0; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 8px; color: #000000; font-weight: 800; }
+    
     .task-item { display: flex; align-items: center; margin: 8px 0; gap: 8px; }
     .task-item input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; }
-    .task-item input[type="text"] { flex: 1; border: none; border-bottom: 1px solid transparent; outline: none; font-size: 14px; }
+    .task-item input[type="text"] { flex: 1; border: none; border-bottom: 1px solid transparent; outline: none; font-size: 14px; color: #000; font-weight: 500; }
     .task-item.completed input[type="text"] { text-decoration: line-through; color: #999; }
-    .add-task-btn { background: #f8f9fa; border: 1px dashed #cbd5e1; width: 100%; padding: 6px; border-radius: 6px; cursor: pointer; font-size: 12px; color: #64748b; }
-    .fc-event-title { font-size: 0.85em !important; font-weight: bold !important; }
-    .event-school { border-left: 4px solid #3b82f6 !important; background: var(--course-bg) !important; color: #000 !important; }
-    .event-user { border-left: 4px solid #f97316 !important; background: var(--user-bg) !important; color: #000 !important; }
+    
+    .add-task-btn { background: #f8f9fa; border: 1px dashed #cbd5e1; width: 100%; padding: 6px; border-radius: 6px; cursor: pointer; font-size: 12px; color: #475569; font-weight: bold; }
+    
+    /* 日历事件文字强制深黑色 */
+    .fc-event-title { font-size: 0.9em !important; font-weight: 800 !important; color: #000000 !important; }
+    .fc-event-time { font-weight: 800 !important; color: #000000 !important; }
+    
+    .event-school { border-left: 5px solid #1e40af !important; background: var(--course-bg) !important; }
+    .event-user { border-left: 5px solid #ea580c !important; background: var(--user-bg) !important; }
+
+    /* 增强周视图标题颜色 */
+    .fc-col-header-cell-cushion { color: #000; font-weight: bold; }
   </style>
 </head>
 <body>
   <div id='calendar'></div>
-  <div style="max-width:1100px; margin: 20px auto 10px; padding: 0 15px;"><h2>📌 课程作业清单</h2></div>
+  <div style="max-width:1100px; margin: 20px auto 10px; padding: 0 15px;"><h2 style="color:#000;">📌 课程作业清单</h2></div>
   <div class="task-container" id="taskBoard"></div>
 
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       var calendarEl = document.getElementById('calendar');
-      
-      // 使用独立的本地存储Key，防止和你自己的冲突
       let storedEvents = JSON.parse(localStorage.getItem('student_schedule_v2'));
 
       if (!storedEvents) {
         storedEvents = [];
-        const startDay = new Date('2026-03-09'); // 假设3月9日当周开始
+        const startDay = new Date('2026-03-09'); 
         const baseCourses = [
-            // 星期一
-            { t: '1309\n商务礼仪高雅讲师', d: 1, s: '08:00', e: '09:35' },
+            { t: '1309\n商务礼仪', d: 1, s: '08:00', e: '09:35' },
             { t: '2104\n领导科学与艺术', d: 1, s: '14:00', e: '15:35' },
             { t: '2106\n企业文化部', d: 1, s: '15:50', e: '17:25' },
-            // 星期二
             { t: '2110\n组织理论与设计', d: 2, s: '08:00', e: '09:35' },
             { t: '2103\n创业管理', d: 2, s: '14:00', e: '15:35' },
-            // 星期五
             { t: '1405\n专业英语(工商管理)', d: 5, s: '08:00', e: '09:35' },
             { t: '1305\n工商管理理论前沿', d: 5, s: '14:00', e: '15:35' }
         ];
@@ -88,7 +95,6 @@
       });
       calendar.render();
 
-      // 任务看板分类（适配同学的新课表）
       const categories = [
         { id: 'et1', name: '创业管理 (2103)' },
         { id: 'ld1', name: '领导科学与艺术 (2104)' },
@@ -96,7 +102,7 @@
         { id: 'en1', name: '专业英语 (1405)' },
         { id: 'bz1', name: '商务礼仪 (1309)' },
         { id: 'cu1', name: '企业文化 (2106)' },
-        { id: 'th1', name: '工商管理前沿 (1305)' }
+        { id: 'th1', name: '工商管理理论前沿 (1305)' }
       ];
 
       let taskData = JSON.parse(localStorage.getItem('student_tasks_v2')) || {};
